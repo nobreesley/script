@@ -5,7 +5,7 @@ Stop-Service -Name "Zabbix Agent" -Force -ErrorAction SilentlyContinue
 sc.exe delete "Zabbix Agent"
 
 # Definir variáveis customizadas
-$ZabbixVersion = "7.0.5"
+$ZabbixVersion = "7.0.9"
 $ZabbixAgentDir = "C:\Zabbix"
 $ZabbixConfig = "$ZabbixAgentDir\conf\zabbix_agentd.conf"
 $ZabbixAgentZip = "zabbix_agent-$ZabbixVersion-windows-amd64.zip"
@@ -23,11 +23,12 @@ if (Test-Path $ZabbixConfig) {
 
 # Variáveis adicionais
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$ZabbixServerIpCloud = "172.20.2.231"
-$ZabbixServerIpLocal = "192.168.249.98"
-$ZabbixServerDominioCloud = "zabbixcloud.dataunique.com.br"
-$ZabbixServerDominioLocal = "dataunique.ddns.com.br"
-$PORT = "10053"
+$ZabbixServerIpCloud = "" # Coloque o ip ou dominio do ZABBIX-SERVER OU ZABBIX-PROXY. variavel pode ser utilizado para o parametro SERVER= ou SERVER ACTIVE=
+#$ZabbixServerIpLocal = ""
+#$ZabbixServerDominioCloud = ""
+#$ZabbixServerDominioLocal = "dataunique.ddns.com.br"
+#$PORT1 = "10052"
+#$PORT2 = "10054"
 $ZabbixTIMEOUT = "30"
 
 function Extract-ZipFile {
@@ -66,11 +67,11 @@ function Configure-ZabbixAgent {
     Set-Content $ZabbixConfig
 
     # Ajustar o IP do servidor Zabbix
-    (Get-Content $ZabbixConfig) -replace 'Server=127.0.0.1', "Server=${ZabbixServerIpCloud},${ZabbixServerIpLocal},192.168.249.1" |
+    (Get-Content $ZabbixConfig) -replace 'Server=127.0.0.1', "Server=${ZabbixServerIpCloud}" |
     Set-Content $ZabbixConfig
 
     # Ajustar o IP do servidor Zabbix
-    (Get-Content $ZabbixConfig) -replace 'ServerActive=127.0.0.1', "ServerActive=${ZabbixServerDominioCloud};${ZabbixServerDominioLocal}:${PORT}" |
+    (Get-Content $ZabbixConfig) -replace 'ServerActive=127.0.0.1', "ServerActive=${ZabbixServerIpCloud}" |
     Set-Content $ZabbixConfig
 
     # Ajustar o Timeout
